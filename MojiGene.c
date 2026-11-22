@@ -28,6 +28,7 @@ static char ConfigFile[BUFSIZE] = "MojiGene.ini";
 static int WordLen = 5;
 static int MinWordLen = 0;
 static int Chars = 300;
+static int MinChars = 0;
 static int NumRatio = 0x20;
 static int SleepTime = 0;
 static int CharPerLine = 34;
@@ -69,6 +70,7 @@ static int set_configfile(char *);
 static int set_wordlen(char *);
 static int set_minwordlen(char *);
 static int set_chars(char *);
+static int set_minchars(char *);
 static int set_numratio(char *);
 static int set_sleeptime(char *);
 static int set_charperline(char *);
@@ -88,6 +90,7 @@ static struct config keywords[] = {
 	{"WordLen ", set_wordlen, false},
 	{"MinWordLen ", set_minwordlen, false},
 	{"Chars ", set_chars, false},
+	{"MinChars ", set_minchars, false},
 	{"NumRatio ", set_numratio, false},
 	{"SleepTime ", set_sleeptime, false},
 	{"CharPerLine ", set_charperline, false},
@@ -146,6 +149,12 @@ static int set_minwordlen(char *buf)
 static int set_chars(char *buf)
 {
 	Chars = atoi(buf);
+	return 0;
+}
+
+static int set_minchars(char *buf)
+{
+	MinChars = atoi(buf);
 	return 0;
 }
 
@@ -443,9 +452,9 @@ static int do_main(void)
 
 int main(int argc, char *argv[])
 {
-#define OPT_ARG "C:W:w:c:n:s:L:T:SUH:F:o:x:y:D:ANP:d"
+#define OPT_ARG "C:W:w:c:u:n:s:L:T:SUH:F:o:x:y:D:ANP:d"
 
-	int ch;
+	int ch, oldchars;
 	char *p;
 	bool debug = false;
 
@@ -476,6 +485,7 @@ int main(int argc, char *argv[])
 		case 'W': set_wordlen(p); break;
 		case 'w': set_minwordlen(p); break;
 		case 'c': set_chars(p); break;
+		case 'u': set_minchars(p); break;
 		case 'n': set_numratio(p); break;
 		case 's': set_sleeptime(p); break;
 		case 'L': set_charperline(p); break;
@@ -505,6 +515,11 @@ int main(int argc, char *argv[])
 	if (MinWordLen <= 0 || MinWordLen > WordLen)
 		MinWordLen = WordLen;
 
+	oldchars = Chars;
+	if (MinChars <= 0 || MinChars > Chars)
+		MinChars = Chars;
+	Chars = random_value(MinChars, Chars);
+
 	if (u_strchr(CharGroup0, Delimiter) != NULL ||
 	    u_strchr(CharGroup1, Delimiter) != NULL)
 		Delimiter = DELIMITER_DEFAULT;
@@ -513,7 +528,8 @@ int main(int argc, char *argv[])
 		fprintf(stderr, "ConfigFile = %s\n", ConfigFile);
 		fprintf(stderr, "WordLen = %d\n", WordLen);
 		fprintf(stderr, "MinWordLen = %d\n", MinWordLen);
-		fprintf(stderr, "Chars = %d\n", Chars);
+		fprintf(stderr, "Chars = %d -> %d\n", oldchars, Chars);
+		fprintf(stderr, "MinChars = %d\n", MinChars);
 		fprintf(stderr, "NumRatio = %d\n", NumRatio);
 		fprintf(stderr, "SleepTime = %d\n", SleepTime);
 		fprintf(stderr, "CharPerLine = %d\n", CharPerLine);
