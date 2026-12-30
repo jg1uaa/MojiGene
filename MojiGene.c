@@ -117,12 +117,12 @@ static void decode_utf8(int *dst, int dstsize, char *src, bool ignore_space)
 			continue;
 		}
 
-		if (utf8toucs_char(src, 0, NULL) > srcsize) {
+		if (utf8toucs_char((unsigned char *)src, 0, NULL) > srcsize) {
 			dst[i++] = 0xfffd; /* unknown character */
 			break;
 		}
 
-		n = utf8toucs_char(src, srcsize, &dst[i++]);
+		n = utf8toucs_char((unsigned char *)src, srcsize, &dst[i++]);
 	}
 
 	dst[i] = '\0';
@@ -259,13 +259,13 @@ static int u_strlen(int *u_str)
 
 static int u_fputc(int uc, FILE *fp)
 {
-	char buf[8];
+	unsigned char buf[8];
 
 	buf[UseSJIS ?
 	    ucstosjis_char(buf, sizeof(buf), uc) :
 	    ucstoutf8_char(buf, sizeof(buf), uc)] = '\0';
 
-	return fputs(buf, fp);
+	return fputs((char *)buf, fp);
 }
 
 static int u_fputs(int *u_str, FILE *fp)
@@ -292,7 +292,7 @@ static void remove_trailing_spaces(char *buf)
 
 static int parse(char *buf)
 {
-	int i;
+	size_t i;
 	char *p, *q;
 
 	/* remove LF/CR */
@@ -311,7 +311,7 @@ static int parse(char *buf)
 	q = skip_spaces(q + 1);
 	remove_trailing_spaces(q);
 	
-	for (i = 0; i < sizeof(keywords) / sizeof(struct config); i++) {
+	for (i = 0; i < N_ITEMS(keywords); i++) {
 		if (!strcmp(p, keywords[i].string))
 			return (keywords[i].allow_empty || *q) ?
 				(*keywords[i].function)(q) : -1;
