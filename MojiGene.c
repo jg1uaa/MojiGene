@@ -326,14 +326,15 @@ static int do_config(void)
 	FILE *fp;
 	char buf[BUFSIZE];
 
-	fp = fopen(ConfigFile, "rb");
+	fp = strcmp("-", ConfigFile) ? fopen(ConfigFile, "rb") : stdin;
 	if (fp == NULL)
 		return -1;
 
 	while (fgets(buf, sizeof(buf), fp) != NULL)
 		parse(buf);
 
-	fclose(fp);
+	if (fp != stdin)
+		fclose(fp);
 
 	return 0;
 }
@@ -411,7 +412,12 @@ static void mojigene_make_words(int *buf, int size)
 static void mojigene(FILE *fp)
 {
 	int i, n;
-	int *buf = calloc(CharPerLine + 1, sizeof(int));
+	int *buf;
+
+	if ((buf = calloc(CharPerLine + 1, sizeof(int))) == NULL) {
+		fprintf(stderr, "mojigene: calloc NULL\n");
+		return;
+	}
 
 	for (i = 0; i < Chars; ) {
 		mojigene_make_words(buf, CharPerLine + 1);
@@ -446,7 +452,8 @@ static int do_main(void)
 		u_fputs(Footer, fp);
 		fputs(CRLF, fp);
 	}
-	fclose(fp);
+	if (fp != stdout)
+		fclose(fp);
 
 	return 0;
 }
