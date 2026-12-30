@@ -25,6 +25,9 @@ static char ConfigFile[BUFSIZE] = "MojiGene.ini";
 #define TRIM_MODERATE 1
 #define TRIM_STRICT 2
 
+#define MAX_CHARPERLINE 4096
+#define MAX_CHARS 1048576
+
 static int WordLen = 5;
 static int MinWordLen = 0;
 static int Chars = 300;
@@ -155,7 +158,9 @@ static int set_minwordlen(char *buf)
 
 static int set_chars(char *buf)
 {
-	Chars = atoi(buf);
+	int n = atoi(buf);
+
+	Chars = (n < MAX_CHARS) ? n : MAX_CHARS;
 	return 0;
 }
 
@@ -179,7 +184,9 @@ static int set_sleeptime(char *buf)
 
 static int set_charperline(char *buf)
 {
-	CharPerLine = atoi(buf);
+	int n = atoi(buf);
+
+	CharPerLine = (n < MAX_CHARPERLINE) ? n : MAX_CHARPERLINE;
 	return 0;
 }
 
