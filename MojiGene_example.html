@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>MojiGene text generator Demo</title>
+
+<textarea id="config" rows="10" cols="60">
+CharPerLine = 34 # 一行あたりの文字数
+WordLen = 5 # 一単語の最大長
+Chars = 100 # 最大文字数
+Header = hr hr <bt>
+Footer = <ar>
+CharGroup0 = abcdefghijklmnopqrstuvwxyz
+CharGroup1 = 0123456789
+</textarea><br>
+<button id="generate">Generate</button>
+<button id="play">Generate and invoke a1a_gen</button><br>
+<textarea id="result" rows="10" cols="60" readonly></textarea>
+
+<script type="module">
+  import { MojiGene } from './MojiGene_glue.js';
+
+  const generator = new MojiGene();
+  const configArea = document.getElementById('config');
+  const resultArea = document.getElementById('result');
+  const queryParams = new URLSearchParams(window.location.search);
+  const hashParams = new URLSearchParams(window.location.hash.slice(1));
+  const initialText = queryParams.get('config') ?? hashParams.get('config');
+
+  if (initialText !== null) {
+      configArea.value = initialText;
+  }
+
+  document.getElementById('generate').onclick = async () => {
+    const result = await generator.generate(configArea.value);
+    resultArea.value = result;
+  };
+
+  document.getElementById('play').onclick = async () => {
+    const result = await generator.generate(configArea.value);
+
+    // invoke a1a_gen web app
+    const hash = new URLSearchParams({ text: result }).toString();
+    window.location.href = `a1a_gen_example.html#${hash}`;
+  };
+
+  window.addEventListener('hashchange', () => {
+      const updatedText = new URLSearchParams(window.location.hash.slice(1)).get('config');
+      if (updatedText !== null) {
+	  configArea.value = updatedText;
+      }
+  });
+</script>
