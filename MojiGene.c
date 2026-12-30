@@ -108,7 +108,7 @@ static struct config keywords[] = {
 
 static void decode_utf8(int *dst, int dstsize, char *src, bool ignore_space)
 {
-	int i, n, srcsize;
+	int i, n, d, srcsize;
 
 	for (i = 0, srcsize = strlen(src);
 	     srcsize && i < dstsize - 1; srcsize -= n, src += n) {
@@ -117,12 +117,13 @@ static void decode_utf8(int *dst, int dstsize, char *src, bool ignore_space)
 			continue;
 		}
 
-		if (utf8toucs_char((unsigned char *)src, 0, NULL) > srcsize) {
-			dst[i++] = 0xfffd; /* unknown character */
+		/* truncated at end, ignore */
+		if (utf8toucs_char((unsigned char *)src, 0, NULL) > srcsize)
 			break;
-		}
 
-		n = utf8toucs_char((unsigned char *)src, srcsize, &dst[i++]);
+		/* store only successfully decoded characters */
+		n = utf8toucs_char((unsigned char *)src, srcsize, &d);
+		if (d >= 0) dst[i++] = d;
 	}
 
 	dst[i] = '\0';
