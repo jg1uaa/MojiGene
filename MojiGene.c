@@ -92,13 +92,19 @@ static struct config keywords[] = {
 	{"Chars ", set_chars, false},
 	{"MinChars ", set_minchars, false},
 	{"NumRatio ", set_numratio, false},
+#ifndef __EMSCRIPTEN__
 	{"SleepTime ", set_sleeptime, false},
+#endif
 	{"CharPerLine ", set_charperline, false},
 	{"TrimMethod", set_trimmethod, false},
+#ifndef __EMSCRIPTEN__
 	{"UseSJIS ", set_usesjis, false},
+#endif
 	{"Header ", set_header, true},
 	{"Footer ", set_footer, true},
+#ifndef __EMSCRIPTEN__
 	{"FileName ", set_filename, false},
+#endif
 	{"CharGroup0 ", set_chargroup0, true},
 	{"CharGroup1 ", set_chargroup1, true},
 	{"Delimiter ", set_delimiter, true},
