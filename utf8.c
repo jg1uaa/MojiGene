@@ -10,7 +10,7 @@ int utf8toucs_char(unsigned char *s, int len, int *ucs)
 {
 	int i, m, n, l, h, u = -1;
 
-	if (*s >= 0x00 && *s <= 0x7f) {
+	if (*s <= 0x7f) {
 		m = 0x7f; n = 1; l = 0x00000000; h = 0x0000007f;
 	} else if (*s >= 0xc0 && *s <= 0xdf) {
 		m = 0x1f; n = 2; l = 0x00000080; h = 0x000007ff;
@@ -35,7 +35,11 @@ int utf8toucs_char(unsigned char *s, int len, int *ucs)
 	u = *s++ & m;
 	for (i = 1; i < n; i++) {
 		u <<= 6;
-		if ((*s & 0xc0) != 0x80) goto fin;
+		if ((*s & 0xc0) != 0x80) {
+			u = -1;
+			n = i;
+			goto fin;
+		}
 		u |= *s++ & 0x3f;
 	}
 	u = (u >= l && u <= h) ? u : -1;
@@ -48,7 +52,9 @@ int ucstoutf8_char(unsigned char *s, int len, int ucs)
 {
 	int i, m, n, v;
 
-	if (ucs >= 0x00000000 && ucs <= 0x0000007f) {
+	if (ucs < 0) {
+		return 0;
+	} else if (ucs <= 0x0000007f) {
 		m = 0x7f; n = 1; v = 0x00;
 	} else if (ucs >= 0x00000080 && ucs <= 0x000007ff) {
 		m = 0x1f; n = 2; v = 0xc0;
@@ -58,16 +64,17 @@ int ucstoutf8_char(unsigned char *s, int len, int ucs)
 		m = 0x07; n = 4; v = 0xf0;
 	} else if (ucs >= 0x00200000 && ucs <= 0x03ffffff) {
 		m = 0x03; n = 5; v = 0xf8;
-	} else if (ucs >= 0x04000000 && ucs <= 0x7fffffff) {
+	} else if (ucs >= 0x04000000) {
 		m = 0x01; n = 6; v = 0xfc;
 	}
 
 	if (s == NULL) goto fin;
 	if (len < n) return 0;
 
-	*s++ = v | ((ucs >> ((n - 1) * 6)) & m);
+	*s++ = (unsigned char)(v | ((ucs >> ((n - 1) * 6)) & m));
 	for (i = 1; i < n; i++)
-		*s++ = 0x80 | ((ucs >> ((n - i - 1) * 6)) & 0x3f);
+		*s++ = (unsigned char)(0x80 |
+				       ((ucs >> ((n - i - 1) * 6)) & 0x3f));
 fin:
 	return n;
 }
@@ -76,7 +83,7 @@ int ucstosjis_char(unsigned char *s, int len, int ucs)
 {
 	int n, sjis = 0;
 
-	if (ucs < sizeof(ucs2tosjis) / sizeof(unsigned short))
+	if ((size_t)ucs < sizeof(ucs2tosjis) / sizeof(unsigned short))
 		sjis = ucs2tosjis[ucs];
 
 	if (ucs && !sjis)
@@ -89,10 +96,10 @@ int ucstosjis_char(unsigned char *s, int len, int ucs)
 
 	switch (n) {
 	case 2:
-		*s++ = sjis >> 8;
+		*s++ = (unsigned char)(sjis >> 8);
 		/* FALLTHROUGH */
 	case 1:
-		*s = sjis;
+		*s = (unsigned char)sjis;
 		break;
 	}
 	
